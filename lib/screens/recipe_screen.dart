@@ -6,8 +6,9 @@ import 'package:lab_2_mis/widgets/recipe_card.dart';
 
 class RecipeScreen extends StatefulWidget {
   final int mealId;
+  bool isFavorite;
 
-  RecipeScreen(this.mealId);
+  RecipeScreen(this.mealId, this.isFavorite);
 
   @override
   State<RecipeScreen> createState() => _RecipeState();
@@ -49,7 +50,10 @@ class _RecipeState extends State<RecipeScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: const Color.fromRGBO(84, 39, 23, 1.0),
-        title: const Text("Recipe", style: TextStyle(color: Colors.white,fontWeight: FontWeight.bold)),
+        title: const Text(
+          "Recipe",
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.casino, color: Colors.white),
@@ -64,8 +68,8 @@ class _RecipeState extends State<RecipeScreen> {
           : recipe == null
           ? const Center(child: Text("Failed to load recipe"))
           : SingleChildScrollView(
-        child:  RecipeCard(recipe!),
-      ),
+              child: RecipeCard(recipe!, widget.isFavorite),
+            ),
     );
   }
 }

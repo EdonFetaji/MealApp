@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:lab_2_mis/models/recipe.dart';
+import 'package:lab_2_mis/screens/favorite_recipe_screen.dart';
+import 'package:lab_2_mis/services/favorite_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class RecipeCard extends StatefulWidget {
   Recipe recipe;
+  bool isFavorite;
 
-  RecipeCard(this.recipe);
+  RecipeCard(this.recipe, this.isFavorite);
 
   @override
   State<RecipeCard> createState() => _RecipeCardState();
@@ -13,6 +16,7 @@ class RecipeCard extends StatefulWidget {
 
 class _RecipeCardState extends State<RecipeCard> {
   bool _showIngredients = false;
+  final FavoriteService _favoriteService = FavoriteService();
 
   void _launchYoutube(String url) async {
     final Uri youtubeUri = Uri.parse(url);
@@ -23,37 +27,82 @@ class _RecipeCardState extends State<RecipeCard> {
     }
   }
 
+  void _toggleFavorite() {
+    setState(() {
+      widget.isFavorite = !widget.isFavorite;
+      if (widget.isFavorite) {
+        _favoriteService.addFavorite(widget.recipe.toMeal());
+      } else {
+        _favoriteService.removeFromFavorites(widget.recipe.mealId);
+      }
+    });
+  }
+
+  void onMealStateChanged() {
+    setState(() {
+      widget.isFavorite = _favoriteService.isInFavorites(widget.recipe.mealId);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _favoriteService.addMealListener(widget.recipe.mealId, onMealStateChanged);
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    _favoriteService.removeMealListener(
+      widget.recipe.mealId,
+      onMealStateChanged,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
       elevation: 4,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       margin: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AspectRatio(
             aspectRatio: 16 / 9,
-            child: Image.network(
-              widget.recipe.imgurl,
-              fit: BoxFit.cover,
-            ),
+            child: Image.network(widget.recipe.imgurl, fit: BoxFit.cover),
           ),
           Padding(
             padding: const EdgeInsets.all(12.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  widget.recipe.name,
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8.0,
+                  children: [
+                    Text(
+                      widget.recipe.name,
+                      style: const TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: _toggleFavorite,
+                      icon: Icon(
+                        widget.isFavorite
+                            ? Icons.favorite
+                            : Icons.favorite_border,
+                        color: widget.isFavorite ? Colors.red : Colors.brown,
+                      ),
+                      iconSize: 35,
+                    ),
+                  ],
                 ),
+
                 const SizedBox(height: 6),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -64,7 +113,9 @@ class _RecipeCardState extends State<RecipeCard> {
                     ),
                     IconButton(
                       icon: Icon(
-                        _showIngredients ? Icons.expand_less : Icons.expand_more,
+                        _showIngredients
+                            ? Icons.expand_less
+                            : Icons.expand_more,
                         color: Colors.grey[700],
                       ),
                       onPressed: () {
@@ -90,7 +141,11 @@ class _RecipeCardState extends State<RecipeCard> {
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: Row(
                             children: [
-                              const Icon(Icons.circle, size: 8, color: Colors.brown),
+                              const Icon(
+                                Icons.circle,
+                                size: 8,
+                                color: Colors.brown,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -117,7 +172,8 @@ class _RecipeCardState extends State<RecipeCard> {
                         "Click here to watch it on YouTube",
                         style: TextStyle(fontSize: 20),
                       ),
-                      onPressed: () => _launchYoutube(widget.recipe.youtubeLink!),
+                      onPressed: () =>
+                          _launchYoutube(widget.recipe.youtubeLink!),
                     ),
                   ),
               ],

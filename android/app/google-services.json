@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "766134040430",
+    "project_id": "labsmis-51870",
+    "storage_bucket": "labsmis-51870.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:766134040430:android:275acb23e4709590ce737f",
+        "android_client_info": {
+          "package_name": "com.example.lab_2_mis"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBeRtvgackSTEliRlYlNFDINcgSQvPM7us"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
